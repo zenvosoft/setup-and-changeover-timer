@@ -1,0 +1,16 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Losses</h1><a class="button ghost" href="{{$d.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/reports/losses">
+{{input $d.F "from" "From" "date"}}{{input $d.F "to" "To" "date"}}{{choose $d.F "machine" "Machine" $d.Machines}}{{choose $d.F "product" "New product" $d.Products}}{{choose $d.F "crew" "Crew" $d.Crews}}
+<button type="submit">Show</button><a class="button ghost" href="/reports/losses">Clear</a></form>
+<div class="stats">
+  <div class="stat"><strong>{{printf "%.1f" $d.Minutes}} min</strong><span>standstill in {{$d.N}} changeovers{{if $d.Cost}}, cost {{printf "%.0f" $d.Cost}}{{end}}</span></div>
+  <div class="stat{{if $d.Over}} warn{{end}}"><strong>{{printf "%.1f" $d.Over}} min</strong><span>above target</span></div>
+  <div class="stat{{if $d.Delayed}} warn{{end}}"><strong>{{printf "%.1f" $d.Delayed}} min</strong><span>delays</span></div>
+  <div class="stat{{if $d.Standing}} warn{{end}}"><strong>{{printf "%.1f" $d.Standing}} min</strong><span>external work while standing</span></div>
+</div>
+<section class="card"><h2>Delays</h2>{{if $d.Reasons}}{{bars $d.Bars}}
+<div class="table-wrap flat"><table><thead><tr><th>Reason</th><th class="num">Times</th><th class="num">Minutes</th><th class="num">Share</th><th class="num">Added up</th></tr></thead><tbody>{{range $d.Reasons}}<tr><td>{{.Name}}</td><td class="num">{{.N}}</td><td class="num">{{printf "%.1f" .Minutes}}</td><td class="num">{{pct .Share}}</td><td class="num">{{pct .Running}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="empty">No delays in this period.</p>{{end}}</section>
+<section class="card"><h2>External steps done while the machine stood</h2>{{if $d.Steps}}<div class="table-wrap flat"><table><thead><tr><th>Step</th><th>Setup sheet</th><th class="num">Times</th><th class="num">Minutes</th></tr></thead><tbody>{{range $d.Steps}}<tr><td>{{.Step}}</td><td><a href="/sheets/{{.SheetID}}">{{.Machine}}: {{.Sheet}}</a></td><td class="num">{{.N}}</td><td class="num">{{printf "%.1f" .Minutes}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="empty">None in this period.</p>{{end}}
+<p class="hint">Delays and steps can overlap, so the figures do not add up to the standstill. Steps done side by side are counted one by one.</p></section>
+{{end}}

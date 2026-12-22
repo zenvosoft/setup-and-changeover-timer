@@ -1,0 +1,6 @@
+{{define "content"}}{{$d := .D}}{{$sup := can $ "supervisor"}}
+<h1>{{$d.Title}}</h1><p class="hint">{{$d.Hint}}</p>
+<div class="table-wrap"><table><thead><tr><th>{{$d.Label}}</th></tr></thead><tbody>{{range $d.Rows}}<tr><td>{{if $sup}}<form class="inline" method="post" action="{{$d.Base}}/{{.ID}}/edit">{{csrf $}}<input name="name" value="{{.Name}}" required maxlength="60" aria-label="{{$d.Label}}"><label class="check"><input type="checkbox" name="active" value="on"{{if .Active}} checked{{end}}> In use</label><button class="ghost" type="submit">Save</button></form>{{else}}{{.Name}}{{if not .Active}} {{badge "muted" "Not in use"}}{{end}}{{end}}</td></tr>
+{{else}}<tr><td class="empty">Nothing here yet.</td></tr>{{end}}</tbody></table></div>
+{{if $sup}}<section class="card"><form class="inline" method="post" action="{{$d.Base}}">{{csrf $}}<div class="field"><label for="new-name">{{$d.Label}}</label><input id="new-name" name="name" required maxlength="60"></div><button type="submit">Add</button></form></section>{{end}}
+{{end}}

@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card"><h1>Import past changeovers</h1>
+<p>Paste rows from a spreadsheet or a CSV file, separated by tabs, commas or semicolons. A header line is allowed. The columns must be in this order:</p>
+<p><code>machine, from, to, crew, last_good, first_good, scrap, note</code></p>
+<p class="hint">Machines, products and crews must exist. Times are local, for example <code>2026-05-31 14:05</code>. Scrap and note may be empty. If one line has an error, nothing is imported.</p>
+<form method="post" action="/changeovers/import">{{csrf $}}{{formerror .D.F}}
+{{textarea .D.F "csv" "Rows" "required" "spellcheck=false"}}
+<div class="actions"><button type="submit">Import</button><a class="button ghost" href="/changeovers">Cancel</a></div>
+</form></section>
+{{end}}

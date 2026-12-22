@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Improvements</h1>{{if can $ "operator"}}<a class="button" href="/ideas/new">Add improvement</a>{{end}}</div>
+<form class="filters" method="get" action="/ideas">{{input .D.F "q" "Search" "search"}}{{choose .D.F "status" "State" .D.States}}<button type="submit">Show</button><a class="button ghost" href="/ideas">Clear</a></form>
+{{template "ideatable" .D.Rows}}
+{{pager .D.Pager}}
+<p class="hint">Measured = median of the setup sheet before the improvement was closed minus the median after it. The numbers of changeovers are in brackets. With only a few changeovers, the difference may be chance.</p>
+{{end}}

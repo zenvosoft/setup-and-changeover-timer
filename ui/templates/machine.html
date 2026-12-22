@@ -1,0 +1,16 @@
+{{define "content"}}{{$m := .D}}
+<div class="page-head"><h1>{{$m.Label}}{{if not $m.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">{{if and $m.Active (can $ "operator")}}<a class="button" href="/changeovers/new?machine={{$m.ID}}">Plan a changeover</a>{{end}}<a class="button ghost" href="/reports/matrix?machine={{$m.ID}}">From-to matrix</a>{{if can $ "supervisor"}}<a class="button ghost" href="/machines/{{$m.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="stats">
+  <div class="stat"><strong>{{if $m.Product.ID}}{{$m.Product.Code}}{{else}}–{{end}}</strong><span>on the machine{{if $m.Product.ID}} since {{datetime $m.Since}}{{end}}</span></div>
+  <div class="stat"><strong>{{$m.Count}}</strong><span>changeovers in 30 days</span></div>
+  <div class="stat"><strong>{{if $m.Count}}{{printf "%.1f" $m.Median}} min{{else}}–{{end}}</strong><span>median</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $m.Hours}} h</strong><span>standstill{{if $m.HourCost}}, cost {{printf "%.0f" $m.Cost}}{{end}}</span></div>
+</div>
+{{if $m.Running.ID}}<p class="flash"><a href="/changeovers/{{$m.Running.ID}}">A changeover to {{$m.To.Label}} is running.</a></p>{{end}}
+{{if $m.Next}}<h2>Planned</h2>{{template "changeovertable" $m.Next}}{{end}}
+<div class="page-head"><h2>Setup sheets</h2>{{if can $ "supervisor"}}<a class="button ghost" href="/sheets/new?machine={{$m.ID}}">Add setup sheet</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Sheet</th><th>From</th><th>To</th><th class="num">Target</th><th class="num">Median</th></tr></thead><tbody>{{range $m.Sheets}}<tr><td><a href="/sheets/{{.ID}}">{{.Name}}</a></td><td>{{.From}}</td><td>{{.To}}</td><td class="num">{{num .Target}} min</td><td class="num">{{if .Count}}{{printf "%.1f" .Median}} min{{else}}–{{end}}</td></tr>{{else}}<tr><td colspan="5" class="empty">No setup sheets for this machine.</td></tr>{{end}}</tbody></table></div>
+<h2>Last changeovers</h2>
+{{template "changeovertable" $m.Recent}}
+{{template "history" $m.History}}
+{{end}}

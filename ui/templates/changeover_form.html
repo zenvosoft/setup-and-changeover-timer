@@ -1,0 +1,19 @@
+{{define "content"}}{{$d := .D}}
+<section class="card"><h1>{{$d.Title}}</h1>
+{{if not $d.New}}<p>{{$d.Edit.Machine.Label}}: {{$d.Edit.From.Label}} → {{$d.Edit.To.Label}}</p>{{end}}
+<form method="post" action="{{$d.Action}}">{{csrf $}}{{formerror $d.F}}
+<div class="form-grid">
+{{if $d.New}}{{choose $d.F "machine" "Machine" $d.Machines "required"}}
+{{choose $d.F "from" "Old product" $d.Products "required"}}
+{{choose $d.F "to" "New product" $d.Products "required"}}{{end}}
+{{choose $d.F "crew" "Crew" $d.Crews "required"}}
+{{input $d.F "stopped" "Last good part of the old product" "datetime-local" "required"}}
+{{input $d.F "good" "First good part of the new product" "datetime-local" "required"}}
+{{input $d.F "people" "People" "number" "min=0" "max=50"}}
+{{input $d.F "scrap" "Scrap while adjusting, pieces" "number" "min=0" "step=any"}}
+{{input $d.F "note" "Note" "text" "maxlength=300"}}
+</div>
+{{if not $d.New}}<p class="hint">Every correction is kept in the history. If the machine or a product is wrong, leave this changeover out of the comparisons and record it again.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{$d.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

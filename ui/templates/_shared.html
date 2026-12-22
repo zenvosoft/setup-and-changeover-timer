@@ -1,0 +1,27 @@
+{{define "history"}}
+<section class="card no-print">
+  <h2>History</h2>
+  {{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+  {{else}}<p class="empty">Nothing recorded yet.</p>{{end}}
+</section>
+{{end}}
+
+{{define "changeovertable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Last good part</th><th>Machine</th><th>From</th><th>To</th><th>Crew</th><th class="num">Time</th><th class="num">Target</th><th class="num">Difference</th><th class="num">Scrap</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/changeovers/{{.ID}}">{{if .StoppedAt.IsZero}}{{if .PlannedFor.IsZero}}Not started{{else}}Planned for {{datetime .PlannedFor}}{{end}}{{else}}{{datetime .StoppedAt}}{{end}}</a></td><td>{{.Machine.Code}}</td><td>{{.From.Label}}</td><td>{{.To.Label}}</td><td>{{.Crew.Name}}</td>
+<td class="num">{{if .GoodAt.IsZero}}–{{else}}<strong>{{printf "%.1f" .Minutes}} min</strong>{{end}}</td><td class="num">{{if .Target}}{{num .Target}} min{{else}}–{{end}}</td><td class="num">{{if and .Target (not .GoodAt.IsZero)}}{{printf "%+.1f" .Over}} min{{else}}–{{end}}</td><td class="num">{{num .Scrap}}</td><td>{{badge .StateKind .StateText}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No changeovers found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "grouptable"}}
+<div class="table-wrap"><table>
+<thead><tr><th></th><th class="num">Changeovers</th><th class="num">Median, min</th><th class="num">Mean, min</th><th class="num">Best, min</th><th class="num">Worst, min</th><th class="num">On target</th><th class="num">Above target, min</th><th class="num">Standstill, h</th><th class="num">Scrap</th><th class="num">Like for like</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{.Label}}</td><td class="num">{{.N}}</td><td class="num"><strong>{{printf "%.1f" .Median}}</strong></td><td class="num">{{printf "%.1f" .Mean}}</td><td class="num">{{printf "%.1f" .Best}}</td><td class="num">{{printf "%.1f" .Worst}}</td><td class="num">{{if .Targets}}{{pct .OnTarget}}{{else}}–{{end}}</td><td class="num">{{printf "%.1f" .Lost}}</td><td class="num">{{printf "%.1f" .Hours}}</td><td class="num">{{num .Scrap}}</td><td class="num">{{if .IndexN}}{{printf "%.0f" .Index}}<br><span class="hint">from {{.IndexN}}</span>{{else}}–{{end}}</td></tr>
+{{else}}<tr><td colspan="11" class="empty">No finished changeovers in this period.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "runrows"}}{{range .Rows}}<tr class="{{if .Going}}going{{end}}{{if .Slow}} slow{{end}}">
+<td class="num">{{.Pos}}</td><td><strong>{{.Name}}</strong>{{if .Note}}<br><span class="hint">{{.Note}}</span>{{end}}{{if .Standing}}<br><span class="hint">{{printf "%.1f" .Standing}} min while the machine stood</span>{{end}}</td>
+<td class="num">{{.Target}}</td><td class="num watch"{{if .Going}} data-running{{if .Seconds}} data-target="{{printf "%.0f" .Seconds}}"{{end}}{{end}}>{{if .StartedAt.IsZero}}{{.State}}{{else}}{{.Watch}}{{end}}</td>
+{{if $.Edit}}<td class="buttons">{{if .Going}}<form method="post" action="/runs/{{.ID}}/end">{{csrf $.View}}<button type="submit">Done</button></form>{{else if .CanStart}}<form method="post" action="/runs/{{.ID}}/start">{{csrf $.View}}<button type="submit">Start</button></form><form method="post" action="/runs/{{.ID}}/skip">{{csrf $.View}}<button class="ghost" type="submit">Skip</button></form>{{end}}{{if and $.Undo (not .Open)}}<form method="post" action="/runs/{{.ID}}/reset" data-confirm="Clear the time of this step?">{{csrf $.View}}<button class="ghost" type="submit">Clear</button></form>{{end}}</td>{{end}}</tr>{{end}}{{end}}

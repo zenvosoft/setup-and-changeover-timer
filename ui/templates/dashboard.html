@@ -1,0 +1,21 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/changeovers/new">Plan a changeover</a>{{end}}</div></div>
+<div id="live" data-refresh="15">
+{{range $d.Running}}<a class="card live{{if .Slow}} slow{{end}}" href="/changeovers/{{.ID}}"><span><strong>{{.Machine.Label}}</strong><br>{{.From.Code}} → {{.To.Code}}, {{.Crew.Name}}</span><span class="clock" data-running{{if .Target}} data-target="{{printf "%.0f" .Target}}" data-unit="60"{{end}}>{{.Watch}}</span><span class="hint">{{if .Target}}Target {{num .Target}} min{{else}}No target{{end}}</span></a>
+{{else}}<p class="card empty">{{if $d.Machines}}No machine stands for a changeover.{{else}}Start with a machine, two products and a crew. Then plan or record the first changeover.{{end}}</p>{{end}}
+</div>
+<h2>Last 30 days</h2>
+<div class="stats">
+  <div class="stat"><strong>{{$d.Last30.N}}</strong><span>changeovers, {{$d.Prior30.N}} in the 30 days before</span></div>
+  <div class="stat"><strong>{{if $d.Last30.N}}{{printf "%.1f" $d.Last30.Median}} min{{else}}–{{end}}</strong><span>median{{if $d.Prior30.N}}, before {{printf "%.1f" $d.Prior30.Median}} min{{end}}</span></div>
+  <div class="stat"><strong>{{if $d.Last30.Targets}}{{pct $d.Last30.OnTarget}}{{else}}–{{end}}</strong><span>on target</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $d.Last30.Hours}} h</strong><span>standstill in changeovers</span></div>
+  <div class="stat{{if $d.LateIdea}} warn{{end}}"><strong>{{$d.Ideas}}</strong><span>open improvements{{if $d.LateIdea}}, {{$d.LateIdea}} late{{end}}</span></div>
+</div>
+<div class="grid two">
+<section class="card"><h2>Next changeovers</h2>{{if $d.Next}}<table><tbody>{{range $d.Next}}<tr><td><a href="/changeovers/{{.ID}}">{{.Machine.Code}}: {{.From.Code}} → {{.To.Code}}</a></td><td>{{if .PlannedFor.IsZero}}No time set{{else}}{{datetime .PlannedFor}}{{end}}</td></tr>{{end}}</tbody></table>{{else}}<p class="empty">Nothing planned.</p>{{end}}</section>
+<section class="card"><h2>Biggest delays, 30 days</h2>{{if $d.Reasons}}<table><tbody>{{range $d.Reasons}}<tr><td>{{.Name}}</td><td class="num">{{printf "%.1f" .Minutes}} min</td><td class="num">{{pct .Share}}</td></tr>{{end}}</tbody></table>{{else}}<p class="empty">No delays recorded.</p>{{end}}</section>
+</div>
+{{if $d.Trend}}<section class="card"><h2>Median by month</h2>{{bars $d.Trend}}<p class="hint">The number of changeovers is in brackets. The mix of products changes from month to month, so check "Compare" before you draw conclusions.</p></section>{{end}}
+<script src="/assets/timer.js" defer></script>
+{{end}}

@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Machines</h1>{{if can $ "supervisor"}}<a class="button" href="/machines/new">Add machine</a>{{end}}</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Machine</th><th>Area</th><th>On the machine</th><th>Now</th><th>Next</th><th class="num">Changeovers, 30 days</th><th class="num">Median</th><th class="num">Standstill</th></tr></thead>
+<tbody>{{range .D}}<tr><td><a href="/machines/{{.ID}}">{{.Label}}</a>{{if not .Active}} {{badge "muted" "Not in use"}}{{end}}</td><td>{{.Area}}</td><td>{{if .Product.ID}}{{.Product.Label}}{{else}}–{{end}}</td><td>{{if .Running.ID}}<a href="/changeovers/{{.Running.ID}}">{{badge "warn" "Changeover"}}</a> to {{.To.Code}}{{else}}–{{end}}</td><td>{{with .Next}}{{$n := index . 0}}<a href="/changeovers/{{$n.ID}}">{{$n.To.Code}}</a>{{end}}</td><td class="num">{{.Count}}</td><td class="num">{{if .Count}}{{printf "%.1f" .Median}} min{{else}}–{{end}}</td><td class="num">{{printf "%.1f" .Hours}} h</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No machines yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

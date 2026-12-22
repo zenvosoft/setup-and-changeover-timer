@@ -1,0 +1,8 @@
+{{define "ideatable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Improvement</th><th>Setup sheet</th><th>Who</th><th>Until</th><th class="num">Expected</th><th class="num">Measured</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/ideas/{{.ID}}/edit">{{.Title}}</a>{{if .Result}}<br><span class="hint">{{.Result}}</span>{{end}}</td><td><a href="/sheets/{{.SheetID}}">{{.Sheet.Machine.Code}}: {{.Sheet.Name}}</a></td><td>{{.Owner}}</td><td>{{if .Due.IsZero}}–{{else}}{{date .Due}}{{end}}</td><td class="num">{{if .Saves}}{{num .Saves}} min{{else}}–{{end}}</td>
+<td class="num">{{if .Measured}}{{printf "%+.1f" .Effect}} min<br><span class="hint">{{printf "%.1f" .Before}} → {{printf "%.1f" .After}} ({{.NBefore}}, {{.NAfter}})</span>{{else}}–{{end}}</td>
+<td>{{if eq .Status "open"}}{{if .Late}}{{badge "bad" "Late"}}{{else}}{{badge "info" "Open"}}{{end}}{{else if eq .Status "done"}}{{badge "good" "Done"}}{{else}}{{badge "muted" "Dropped"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No improvements found.</td></tr>{{end}}</tbody></table></div>
+{{end}}

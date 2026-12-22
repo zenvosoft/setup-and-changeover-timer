@@ -1,0 +1,8 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>From-to matrix</h1>{{if $d.Rows}}<a class="button ghost" href="/reports/matrix/export.csv?machine={{$d.Machine.ID}}">Export CSV</a>{{end}}</div>
+<form class="filters" method="get" action="/reports/matrix">{{choose $d.F "machine" "Machine" $d.Machines "required"}}<button type="submit">Show</button></form>
+{{if $d.Rows}}<div class="table-wrap"><table class="matrix"><thead><tr><th>From \ to</th>{{range $d.Products}}<th class="num">{{.Code}}</th>{{end}}</tr></thead>
+<tbody>{{range $d.Rows}}<tr><th>{{.From.Label}}</th>{{range .Cells}}<td class="num{{if .Known}} shade{{.Shade}}{{end}}">{{if .Same}}<span class="hint">·</span>{{else if .Known}}{{printf "%.1f" .Minutes}}<br><span class="hint">{{if eq .Source "measured"}}{{.N}} ×{{else}}target{{end}}</span>{{else}}–{{end}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+<p class="hint">Minutes: the median of the last ten changeovers, or the target of the setup sheet where nothing has been measured. The darker, the longer.</p>
+{{else}}<p class="card empty">No changeover or setup sheet names a product on this machine yet.</p>{{end}}
+{{end}}

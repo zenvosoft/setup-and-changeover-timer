@@ -1,0 +1,22 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Compare</h1><div class="actions">{{range $d.Exports}}<a class="button ghost" href="{{.Value}}">{{.Label}} CSV</a>{{end}}</div></div>
+<form class="filters" method="get" action="/reports/compare">
+{{input $d.F "from" "From" "date"}}{{input $d.F "to" "To" "date"}}
+{{choose $d.F "machine" "Machine" $d.Lists.Machines}}{{choose $d.F "product" "New product" $d.Lists.Products}}{{choose $d.F "family" "Family of the new product" $d.FamilyList}}{{choose $d.F "crew" "Crew" $d.Lists.Crews}}
+<button type="submit">Show</button><a class="button ghost" href="/reports/compare">Clear</a></form>
+<div class="stats">
+  <div class="stat"><strong>{{$d.Total.N}}</strong><span>changeovers</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $d.Total.Median}} min</strong><span>median, mean {{printf "%.1f" $d.Total.Mean}} min</span></div>
+  <div class="stat"><strong>{{if $d.Total.Targets}}{{pct $d.Total.OnTarget}}{{else}}–{{end}}</strong><span>on target</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $d.Total.Hours}} h</strong><span>standstill, {{printf "%.1f" $d.Total.Lost}} min above target</span></div>
+</div>
+<h2>By crew</h2>{{template "grouptable" $d.Crews}}
+<p class="hint">Like for like = total time of the crew ÷ total of the medians of the same changes (same machine, same old and new product) × 100. 100 is as fast as all crews together, 90 is 10% faster. Only changes that at least two crews have done count. A median by itself says little: one crew may get all the easy changes.</p>
+{{if $d.Cross}}<h2>New product by crew</h2><div class="table-wrap"><table><thead><tr><th>New product</th>{{range $d.CrewList}}<th class="num">{{.Name}}</th>{{end}}</tr></thead><tbody>{{range $d.Cross}}<tr><td>{{.Product.Label}}</td>{{range .Cells}}<td class="num{{if .Best}} best{{end}}">{{if .N}}{{printf "%.1f" .Median}} min<br><span class="hint">{{.N}} ×</span>{{else}}–{{end}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+<p class="hint">Median of each crew. Green is the fastest crew for a product. Ask that crew what it does differently.</p>{{end}}
+<h2>By new product</h2>{{template "grouptable" $d.Products}}
+<h2>By change</h2>{{template "grouptable" $d.Changes}}
+<h2>Within or between families</h2>{{template "grouptable" $d.Families}}
+<h2>By machine</h2>{{template "grouptable" $d.Machines}}
+{{if $d.Trend}}<section class="card"><h2>Median by month</h2>{{bars $d.Trend}}</section>{{end}}
+{{end}}

@@ -1,0 +1,28 @@
+{{define "content"}}{{$s := .D}}{{$sup := can $ "supervisor"}}
+<div class="page-head"><h1>{{$s.Name}}{{if not $s.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions"><a class="button ghost" href="/sheets/{{$s.ID}}/print">Print</a>{{if $sup}}<a class="button ghost" href="/sheets/{{$s.ID}}/edit">Edit</a>{{end}}</div></div>
+<p><a href="/machines/{{$s.MachineID}}">{{$s.Machine.Label}}</a>, from {{$s.From}} to {{$s.To}}</p>
+<div class="stats">
+  <div class="stat"><strong>{{num $s.Target}} min</strong><span>target</span></div>
+  <div class="stat"><strong>{{if $s.Count}}{{printf "%.1f" $s.Median}} min{{else}}–{{end}}</strong><span>median of {{$s.Count}} changeover(s)</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $s.Internal}} min</strong><span>internal steps, added up</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $s.External}} min</strong><span>external steps, added up</span></div>
+  <div class="stat{{if $s.Potential}} warn{{end}}"><strong>{{printf "%.1f" $s.Potential}} min</strong><span>external work per changeover done while standing</span></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th class="num">No.</th><th>Step</th><th>Kind</th><th class="num">Target</th><th class="num">Median</th><th class="num">Longest</th><th class="num">Timed</th><th class="num">Skipped</th><th class="num">While standing</th>{{if $sup}}<th></th>{{end}}</tr></thead>
+<tbody>{{range $s.List}}<tr><td class="num">{{.Pos}}</td><td><strong>{{.Name}}</strong>{{if .Note}}<br><span class="hint">{{.Note}}</span>{{end}}</td><td>{{if .External}}{{badge "info" "External"}}{{else}}{{badge "warn" "Internal"}}{{end}}</td><td class="num">{{if .Seconds}}{{printf "%.1f" .TargetMin}} min{{else}}–{{end}}</td>
+<td class="num">{{if .N}}{{printf "%.1f" .MedianMin}} min{{else}}–{{end}}</td><td class="num">{{if .N}}{{printf "%.1f" .WorstMin}} min{{else}}–{{end}}</td><td class="num">{{.N}}</td><td class="num">{{.Skipped}}</td><td class="num">{{if .InStop}}{{.InStop}} ×, {{printf "%.1f" .StopMean}} min{{else}}–{{end}}</td>
+{{if $sup}}<td class="buttons"><a class="button ghost" href="/steps/{{.ID}}/edit">Edit</a><form method="post" action="/steps/{{.ID}}/delete" data-confirm="Remove this step from the sheet?">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="10" class="empty">No steps yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">"While standing" counts how often an external step was done while the machine stood, and how long on average. That time can be saved without any investment.</p>
+{{if $sup}}<section class="card" id="new-step"><h2>Add step</h2><form method="post" action="/sheets/{{$s.ID}}/steps">{{csrf $}}
+<div class="form-grid"><div class="field"><label for="step-name">What is done</label><input id="step-name" name="name" required maxlength="120"></div><div class="field"><label for="step-min">Target, minutes</label><input id="step-min" type="number" name="minutes" min="0" step="any"></div><div class="field"><label for="step-pos">Position (empty = last)</label><input id="step-pos" type="number" name="pos" min="1" max="100"></div><div class="field"><label for="step-note">Tools and settings</label><input id="step-note" name="note" maxlength="500"></div></div>
+<label class="check"><input type="checkbox" name="external" value="on"> External: can be done while the machine runs</label>
+<button type="submit">Add step</button></form></section>
+<section class="card"><h2>Copy to another machine</h2><form class="inline" method="post" action="/sheets/{{$s.ID}}/copy">{{csrf $}}<div class="field"><label for="copy">Machine</label><select id="copy" name="machine" required><option value="">Choose</option>{{range $s.Machines}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div><button type="submit">Copy</button></form></section>{{end}}
+<div class="page-head"><h2>Improvements</h2>{{if can $ "operator"}}<a class="button ghost" href="/ideas/new?sheet={{$s.ID}}">Add improvement</a>{{end}}</div>
+{{template "ideatable" $s.Ideas}}
+<h2>Last changeovers</h2>
+{{template "changeovertable" $s.Recent}}
+{{template "history" $s.History}}
+{{end}}

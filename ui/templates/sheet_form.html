@@ -1,0 +1,15 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{choose .D.F "machine" "Machine" .D.Machines "required"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}
+{{choose .D.F "from" "Old product (empty = any)" .D.Sides}}
+{{choose .D.F "to" "New product (empty = any)" .D.Sides}}
+{{input .D.F "target" "Target, minutes from last to first good part" "number" "required" "min=0.1" "step=any"}}
+</div>
+<p class="hint">If several sheets fit a changeover, the closest one is used: a product before its family, a family before any product. The target is copied when a changeover is planned, so a new target does not change old records.</p>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

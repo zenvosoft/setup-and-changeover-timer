@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Setup sheets</h1>{{if can $ "supervisor"}}<a class="button" href="/sheets/new">Add setup sheet</a>{{end}}</div>
+<form class="filters" method="get" action="/sheets">{{input .D.F "q" "Search" "search"}}{{choose .D.F "machine" "Machine" .D.Machines}}<button type="submit">Show</button><a class="button ghost" href="/sheets">Clear</a></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Sheet</th><th>Machine</th><th>From</th><th>To</th><th class="num">Steps</th><th class="num">Target</th><th class="num">Median</th><th class="num">On target</th><th class="num">Changeovers</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/sheets/{{.ID}}">{{.Name}}</a>{{if not .Active}} {{badge "muted" "Not in use"}}{{end}}</td><td>{{.Machine.Code}}</td><td>{{.From}}</td><td>{{.To}}</td><td class="num">{{.Steps}}</td><td class="num">{{num .Target}} min</td><td class="num">{{if .Count}}{{printf "%.1f" .Median}} min{{else}}–{{end}}</td><td class="num">{{if .Count}}{{pct .OnTarget}}{{else}}–{{end}}</td><td class="num">{{.Count}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No setup sheets found. A sheet gives a changeover its target time and its steps.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

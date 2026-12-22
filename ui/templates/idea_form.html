@@ -1,0 +1,16 @@
+{{define "content"}}{{$i := .D.Idea}}
+<section class="card"><h1>{{.D.Title}}</h1>
+{{if and $i.ID (ne $i.Status "open")}}<p class="flash">This improvement is closed{{if $i.Result}}: {{$i.Result}}{{end}}.</p>
+<form method="post" action="/ideas/{{$i.ID}}/close">{{csrf $}}<input type="hidden" name="status" value="open"><button type="submit">Open it again</button></form>
+{{else}}<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{choose .D.F "sheet" "Setup sheet" .D.Sheets "required"}}
+{{input .D.F "title" "What will change" "text" "required" "maxlength=200"}}
+{{input .D.F "owner" "Who" "text" "maxlength=60"}}
+{{input .D.F "due" "Until" "date"}}
+{{input .D.F "saves" "Expected saving, minutes per changeover" "number" "min=0" "step=any"}}
+</div>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/ideas">Cancel</a></div>
+</form>{{end}}</section>
+{{if eq $i.Status "open"}}<section class="card"><h2>Close</h2><form class="inline" method="post" action="/ideas/{{$i.ID}}/close">{{csrf $}}<div class="field"><label for="status">State</label><select id="status" name="status"><option value="done">Done</option><option value="dropped">Dropped</option></select></div><div class="field"><label for="result">Result or reason</label><input id="result" name="result" maxlength="300"></div><button type="submit">Close</button></form></section>{{end}}
+{{end}}

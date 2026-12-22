@@ -1,0 +1,22 @@
+{{define "content"}}{{$d := .D}}
+<h1>Best order</h1>
+<section class="card"><form method="get" action="/reports/order">{{formerror $d.F}}
+<div class="form-grid">
+{{choose $d.F "machine" "Machine" $d.Machines "required"}}
+{{input $d.F "start" "On the machine now (empty = from the last changeover)" "text" "list=codes"}}
+{{input $d.F "products" "Product codes in the order planned now" "text" "required" "maxlength=400"}}
+</div><datalist id="codes">{{range $d.Codes}}<option value="{{.Code}}">{{.Name}}</option>{{end}}</datalist>
+<p class="hint">Separate 2 to 12 codes by spaces or commas.</p>
+<button type="submit">Find the best order</button></form></section>
+{{if $d.Shown}}<div class="stats">
+  <div class="stat good"><strong>{{printf "%.1f" $d.Best.Minutes}} min</strong><span>best order</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $d.Given.Minutes}} min</strong><span>as planned now</span></div>
+  <div class="stat"><strong>{{printf "%.1f" $d.Saved}} min</strong><span>less standstill</span></div>
+</div>
+<div class="grid two">
+<section class="card"><h2>Best order</h2>{{template "legs" $d.Best}}</section>
+<section class="card"><h2>As planned now</h2>{{template "legs" $d.Given}}</section>
+</div>
+<p class="hint">Every order was tried, so no order has a smaller sum of these times. Due dates, material and lot sizes are not considered. "Assumed" means that nothing is known about the change: the median of all changeovers on the machine is used.</p>{{end}}
+{{end}}
+{{define "legs"}}<table><tbody>{{range .Legs}}<tr><td>{{.From.Code}} → <strong>{{.To.Code}}</strong></td><td class="num">{{printf "%.1f" .Minutes}} min</td><td>{{if eq .Source "assumed"}}{{badge "warn" "Assumed"}}{{else if eq .Source "target"}}{{badge "info" "Target"}}{{else}}{{badge "good" "Measured"}}{{end}}</td></tr>{{end}}</tbody></table>{{end}}

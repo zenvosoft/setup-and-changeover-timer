@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "name" "What is done" "text" "required" "maxlength=120"}}
+{{input .D.F "minutes" "Target, minutes" "number" "min=0" "step=any"}}
+{{input .D.F "pos" "Position" "number" "min=1" "max=100"}}
+{{input .D.F "note" "Tools and settings" "text" "maxlength=500"}}
+</div>
+{{checkbox .D.F "external" "External: can be done while the machine runs"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

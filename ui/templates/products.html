@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Products</h1>{{if can $ "supervisor"}}<a class="button" href="/products/new">Add product</a>{{end}}</div>
+<form class="filters" method="get" action="/products">{{input .D.F "q" "Code, name or family" "search"}}<button type="submit">Show</button><a class="button ghost" href="/products">Clear</a></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Family</th><th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{if can $ "supervisor"}}<a href="/products/{{.ID}}/edit">{{.Code}}</a>{{else}}{{.Code}}{{end}}</td><td>{{.Name}}</td><td>{{.Family}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}} <a href="/changeovers?to={{.ID}}">Changeovers</a></td></tr>
+{{else}}<tr><td colspan="4" class="empty">No products found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

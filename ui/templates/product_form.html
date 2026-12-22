@@ -1,0 +1,14 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}
+{{input .D.F "name" "Name" "text" "maxlength=120"}}
+{{input .D.F "family" "Family" "text" "maxlength=40" "list=families"}}
+</div>
+<datalist id="families">{{range .D.Families}}<option value="{{.}}"></option>{{end}}</datalist>
+<p class="hint">Products of one family are set up alike, for example with the same tool. A setup sheet can cover a whole family.</p>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

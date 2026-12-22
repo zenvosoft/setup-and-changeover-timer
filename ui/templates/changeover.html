@@ -1,0 +1,48 @@
+{{define "content"}}{{$c := .D}}{{$op := can $ "operator"}}{{$stands := eq $c.Status "running"}}
+<div class="page-head"><h1>{{$c.Machine.Label}} {{badge $c.StateKind $c.StateText}}</h1><div class="actions">
+{{if and (eq $c.Status "done") (can $ "supervisor")}}<a class="button ghost" href="/changeovers/{{$c.ID}}/edit">Correct</a>{{end}}
+<a class="button ghost" href="/machines/{{$c.MachineID}}">Machine</a></div></div>
+<p class="change"><strong>{{$c.From.Label}}</strong> → <strong>{{$c.To.Label}}</strong></p>
+{{if $c.Mismatch}}<p class="flash">According to the last changeover, {{$c.OnMachine.Label}} is on this machine, not {{$c.From.Label}}. Check that no changeover is missing.</p>{{end}}
+{{if $c.Excluded}}<p class="flash">Left out of all comparisons: {{$c.ExcludedWhy}}</p>{{end}}
+{{if $c.CancelWhy}}<p class="flash">Cancelled: {{$c.CancelWhy}}</p>{{end}}
+<div id="clock" {{if $stands}}data-refresh="5"{{end}}><div class="stats">
+  <div class="stat{{if $stands}}{{if $c.Slow}} bad{{end}}{{else if $c.OnTarget}} good{{else if gt $c.Over 0.0}} bad{{end}}"><strong class="clock"{{if $stands}} data-running{{if $c.Target}} data-target="{{printf "%.0f" $c.Target}}" data-unit="60"{{end}}{{end}}>{{$c.Watch}}</strong><span>{{if $stands}}since the last good part{{else}}last good part to first good part{{end}}</span></div>
+  <div class="stat"><strong>{{if $c.Target}}{{num $c.Target}} min{{else}}–{{end}}</strong><span>target{{if $c.SheetID}}, <a href="/sheets/{{$c.SheetID}}">{{$c.Sheet.Name}}</a>{{end}}</span></div>
+  <div class="stat"><strong>{{if $c.NBefore}}{{printf "%.1f" $c.Before}} min{{else}}–{{end}}</strong><span>median of {{$c.NBefore}} other(s) with this change</span></div>
+  <div class="stat{{if $c.Delays}} warn{{end}}"><strong>{{dur $c.Delayed}}</strong><span>delays</span></div>
+  {{if eq $c.Status "done"}}<div class="stat{{if $c.Standing}} warn{{end}}"><strong>{{printf "%.1f" $c.Standing}} min</strong><span>external work while the machine stood</span></div>{{end}}
+</div>
+{{with $c.OpenDelay}}{{if .ID}}<section class="card delay"><strong>Delay: {{.Reason}}</strong> <span class="watch" data-running>{{.Watch}}</span>{{if $op}}<form method="post" action="/delays/{{.ID}}/end">{{csrf $}}<button type="submit">Work goes on</button></form>{{end}}</section>{{end}}{{end}}
+</div>
+{{if and $op (eq $c.Status "planned")}}<section class="card"><h2>Last good part</h2><form class="inline" method="post" action="/changeovers/{{$c.ID}}/start">{{csrf $}}
+<div class="field"><label for="crew">Crew</label><select id="crew" name="crew" required><option value="">Choose</option>{{range $c.Crews}}<option value="{{.Value}}"{{if eq .Value (print $c.CrewID)}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+<div class="field"><label for="people">People</label><input id="people" type="number" name="people" min="0" max="50"></div>
+<button class="big" type="submit">The machine stops now</button></form></section>{{end}}
+{{if and $op $stands}}<section class="card"><h2>First good part</h2><form class="inline" method="post" action="/changeovers/{{$c.ID}}/finish">{{csrf $}}
+<div class="field"><label for="scrap">Scrap, pieces</label><input id="scrap" type="number" name="scrap" min="0" step="any"></div>
+<div class="field"><label for="finish-note">Note</label><input id="finish-note" name="note" maxlength="300"></div>
+<button class="big" type="submit">First good part now</button></form></section>
+{{if not $c.OpenDelay.ID}}<section class="card"><h2>Work is held up</h2>{{if $c.Reasons}}<form class="inline" method="post" action="/changeovers/{{$c.ID}}/delays">{{csrf $}}<div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="">Choose</option>{{range $c.Reasons}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div><div class="field"><label for="delay-note">Note</label><input id="delay-note" name="note" maxlength="200"></div><button type="submit">Start delay</button></form>{{else}}<p class="hint">Add delay reasons first.</p>{{end}}</section>{{end}}{{end}}
+{{if $c.Timeline}}<section class="card"><h2>What happened when</h2><div class="scroll">{{$c.Timeline}}</div><p class="legend"><span class="key t-internal"></span> Internal <span class="key t-external"></span> External <span class="key t-delay"></span> Delay <span class="key t-stop"></span> Machine stands</p></section>{{end}}
+<div id="steps"{{if or $stands (eq $c.Status "planned")}} data-refresh="5"{{end}}>
+{{$undo := or $stands (eq $c.Status "planned")}}
+{{if $c.External}}<h2>External steps</h2><p class="hint">Possible while the machine runs. Do them before the last good part or after the first good part.</p>
+<div class="table-wrap"><table><thead><tr><th class="num">No.</th><th>Step</th><th class="num">Target</th><th class="num">Time</th>{{if $op}}<th></th>{{end}}</tr></thead><tbody>{{template "runrows" ($c.Steps $c.External $ $op $undo)}}</tbody></table></div>{{end}}
+{{if $c.Internal}}<h2>Internal steps</h2><p class="hint">Only possible while the machine stands. Steps can run side by side.</p>
+<div class="table-wrap"><table><thead><tr><th class="num">No.</th><th>Step</th><th class="num">Target</th><th class="num">Time</th>{{if $op}}<th></th>{{end}}</tr></thead><tbody>{{template "runrows" ($c.Steps $c.Internal $ $op $undo)}}</tbody></table></div>{{end}}
+{{if and (not $c.External) (not $c.Internal)}}<p class="card empty">{{if eq $c.Status "done"}}No steps were recorded.{{else}}No setup sheet with steps fits this changeover. The total time can still be recorded.{{end}}</p>{{end}}
+</div>
+<section class="card"><dl class="facts">
+{{if not $c.PlannedFor.IsZero}}<dt>Planned for</dt><dd>{{datetime $c.PlannedFor}}</dd>{{end}}
+{{if not $c.StoppedAt.IsZero}}<dt>Last good part</dt><dd>{{datetime $c.StoppedAt}}</dd>{{end}}
+{{if not $c.GoodAt.IsZero}}<dt>First good part</dt><dd>{{datetime $c.GoodAt}}</dd><dt>Changeover time</dt><dd>{{printf "%.1f" $c.Minutes}} min{{if $c.Target}}, {{printf "%+.1f" $c.Over}} min against the target{{end}}</dd><dt>Scrap</dt><dd>{{num $c.Scrap}} pieces</dd>{{end}}
+{{if $c.Crew.Name}}<dt>Crew</dt><dd>{{$c.Crew.Name}}{{if $c.People}}, {{$c.People}} people{{end}}</dd>{{end}}
+{{range $c.Delays}}{{if not .Going}}<dt>Delay</dt><dd>{{.Reason}}, {{.Watch}}{{if .Note}}: {{.Note}}{{end}}</dd>{{end}}{{end}}
+{{if $c.Note}}<dt>Note</dt><dd>{{$c.Note}}</dd>{{end}}
+<dt>Recorded</dt><dd>{{if eq $c.Source "timer"}}With the timer{{else if eq $c.Source "manual"}}By hand afterwards{{else if eq $c.Source "import"}}By import{{else}}By a machine signal{{end}}, {{$c.By}}</dd></dl></section>
+{{if and $op (or $stands (eq $c.Status "planned"))}}<details class="card"><summary>Cancel this changeover</summary><form class="inline" method="post" action="/changeovers/{{$c.ID}}/cancel" data-confirm="Cancel this changeover?">{{csrf $}}<div class="field"><label for="why">Reason</label><input id="why" name="why" required maxlength="200"></div><button class="danger" type="submit">Cancel the changeover</button></form></details>{{end}}
+{{if and (eq $c.Status "done") (can $ "supervisor")}}{{if $c.Excluded}}<form class="card" method="post" action="/changeovers/{{$c.ID}}/include">{{csrf $}}<button type="submit">Count it again</button></form>{{else}}<details class="card"><summary>Leave out of the comparisons</summary><form class="inline" method="post" action="/changeovers/{{$c.ID}}/exclude">{{csrf $}}<div class="field"><label for="why">Reason</label><input id="why" name="why" required maxlength="200"></div><button type="submit">Leave out</button></form></details>{{end}}{{end}}
+{{template "history" $c.History}}
+<script src="/assets/timer.js" defer></script>
+{{end}}

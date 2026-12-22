@@ -1,0 +1,15 @@
+{{define "content"}}
+<section class="card"><h1>Plan a changeover</h1>
+<form method="post" action="/changeovers/new">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{choose .D.F "machine" "Machine" .D.Machines "required"}}
+{{choose .D.F "from" "Old product" .D.Products "required"}}
+{{choose .D.F "to" "New product" .D.Products "required"}}
+{{choose .D.F "crew" "Crew (can be chosen at the start)" .D.Crews}}
+{{input .D.F "planned" "Planned for" "datetime-local"}}
+{{input .D.F "note" "Note" "text" "maxlength=300"}}
+</div>
+<p class="hint">Target and steps come from the setup sheet that fits the machine and both products best.</p>
+<div class="actions"><button type="submit">Plan</button><a class="button ghost" href="/changeovers">Cancel</a></div>
+</form></section>
+{{end}}

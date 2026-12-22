@@ -1,0 +1,9 @@
+{{define "content"}}{{$s := .D}}
+<div class="page-head no-print"><h1>Print setup sheet</h1><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/sheets/{{$s.ID}}">Back</a></div></div>
+<section class="card sheet"><header><div><strong>{{$s.Machine.Label}}</strong><br>From {{$s.From}} to {{$s.To}}</div><h2>{{$s.Name}}</h2><div>Target {{num $s.Target}} min</div></header>
+<h3>External: before the machine stops or after the first good part</h3>
+<table><thead><tr><th class="num">No.</th><th>Step</th><th>Tools and settings</th><th class="num">Target</th><th>Done</th></tr></thead><tbody>{{range $s.List}}{{if .External}}<tr><td class="num">{{.Pos}}</td><td>{{.Name}}</td><td>{{.Note}}</td><td class="num">{{if .Seconds}}{{printf "%.1f" .TargetMin}} min{{end}}</td><td><span class="box"></span></td></tr>{{end}}{{end}}</tbody></table>
+<h3>Internal: while the machine stands</h3>
+<table><thead><tr><th class="num">No.</th><th>Step</th><th>Tools and settings</th><th class="num">Target</th><th>Done</th></tr></thead><tbody>{{range $s.List}}{{if not .External}}<tr><td class="num">{{.Pos}}</td><td>{{.Name}}</td><td>{{.Note}}</td><td class="num">{{if .Seconds}}{{printf "%.1f" .TargetMin}} min{{end}}</td><td><span class="box"></span></td></tr>{{end}}{{end}}</tbody></table>
+<p>Last good part: ____________ &nbsp; First good part: ____________ &nbsp; Scrap: ________ &nbsp; Crew: ____________</p></section>
+{{end}}
